@@ -1,6 +1,6 @@
 from threading import Lock
 from collections import deque
-from typing import Collection, Optional
+from typing import Optional
 
 from ru.hse.Account import Account
 from ru.hse.IAccountDataSource import IAccountDataSource
@@ -22,8 +22,8 @@ class AccountManager:
         self.init(serv, server_accounts_data)
 
     @staticmethod
-    def get_encoded_password(password: str = "") -> Optional[str]:
-        return f"encoded_{password}" if password else None
+    def get_encoded_password(password: str) -> str:
+        return f"encoded_{password}"
 
     def init(self, auth_source: IAuthorizationSource, data_source: IAccountDataSource):
         if self.server_auth_data or self.server_accounts_data:
@@ -184,11 +184,10 @@ class AccountManager:
 
     def call_logout(self, account: Account) -> OperationResponse:
         assert self.server_auth_data is not None
-        if not account.get_active_session():
+        session = account.get_active_session()
+        if not session:
             return OperationResponse(code=OperationResponse.NOT_LOGGED)
-        response = self.server_auth_data.logout(
-            account.get_login(), account.get_active_session()
-        )
+        response = self.server_auth_data.logout(account.get_login(), session)
         match response.code:
             case (
                 OperationResponse.SUCCEED
@@ -245,6 +244,6 @@ class AccountManager:
         with self.exceptions_lock:
             self.exceptions_list.append(exception)
 
-    def get_exceptions(self) -> Collection[OperationException]:
+    def get_exceptions(self) -> list[OperationException]:
         with self.exceptions_lock:
             return list(self.exceptions_list)  # Return a copy to avoid modification

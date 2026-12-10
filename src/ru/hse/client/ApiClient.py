@@ -27,8 +27,8 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         except Exception as e:
             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
 
-    def deposit(self, login, session, amount):
-        json_body = {"login": login, "session": session, "amount": amount}
+    def deposit(self, login: str, session: int, balance: float) -> OperationResponse:
+        json_body = {"login": login, "session": session, "amount": balance}
         headers = {"Content-Type": "application/json"}
         try:
             response = requests.post(
@@ -44,7 +44,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         except Exception as e:
             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
 
-    def get_balance(self, login, session):
+    def get_balance(self, login: str, session: int) -> OperationResponse:
         json_body = {"login": login, "session": session}
         headers = {"Content-Type": "application/json"}
         try:
@@ -94,7 +94,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         except Exception as e:
             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
 
-    def logout(self, login, active_session):
+    def logout(self, login: str, active_session: int) -> OperationResponse:
         json_body = {"login": login, "session": active_session}
         headers = {"Content-Type": "application/json"}
         try:
