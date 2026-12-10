@@ -1,0 +1,661 @@
+--- /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/IAccountDataSource.py	2026-09-23 11:04:34+00:00
++++ /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/IAccountDataSource.py	2026-12-10 08:09:01.305869+00:00
+@@ -12,6 +12,6 @@
+     def deposit(self, login: str, session: int, balance: float) -> OperationResponse:
+         pass
+ 
+     @abstractmethod
+     def get_balance(self, login: str, session: int) -> OperationResponse:
+-        pass
+\ No newline at end of file
++        pass
+--- /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/OperationException.py	2026-09-23 11:04:34+00:00
++++ /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/OperationException.py	2026-12-10 08:09:01.306387+00:00
+@@ -4,6 +4,6 @@
+ 
+     def to_result_string(self):
+         return self.response.to_result_string()
+ 
+     def __str__(self):
+-        return str(self.response)
+\ No newline at end of file
++        return str(self.response)
+--- /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/Account.py	2026-11-30 05:26:14+00:00
++++ /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/Account.py	2026-12-10 08:09:01.347068+00:00
+@@ -86,6 +86,6 @@
+                 return OperationResponse(OperationResponse.SUCCEED, response.body)
+ 
+         return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
+ 
+     def init_data_storage(self, accounts_data):
+-        self.storage = accounts_data
+\ No newline at end of file
++        self.storage = accounts_data
+would reformat /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/IAccountDataSource.py
+would reformat /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/OperationException.py
+--- /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/IAuthorizationSource.py	2026-11-30 05:27:16+00:00
++++ /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/IAuthorizationSource.py	2026-12-10 08:09:01.309172+00:00
+@@ -16,6 +16,6 @@
+     def logout(self, login: str, active_session: int) -> OperationResponse:
+         pass
+ 
+     @abstractmethod
+     def ping(self, host: str, retry_count: int) -> bool:
+-        pass
+\ No newline at end of file
++        pass
+would reformat /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/Account.py
+would reformat /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/IAuthorizationSource.py
+--- /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/ApiClient.py	2026-11-30 05:56:26+00:00
++++ /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/ApiClient.py	2026-12-10 08:09:01.380593+00:00
+@@ -7,46 +7,38 @@
+ from ru.hse.IAccountDataSource import IAccountDataSource
+ from ru.hse.IAuthorizationSource import IAuthorizationSource
+ from ru.hse.OperationResponse import OperationResponse
+ 
+ 
+-class ApiClient (IAccountDataSource, IAuthorizationSource):
++class ApiClient(IAccountDataSource, IAuthorizationSource):
+     def __init__(self, url):
+         self.connection_uri = url
+ 
+     def withdraw(self, login: str, session: int, balance: float) -> OperationResponse:
+         # Формируем JSON-тело запроса (используем словарь для гарантии корректности)
+-        json_body = {
+-            "login": login,
+-            "session": session,
+-            "amount": balance
+-        }
+-        headers = {'Content-Type': 'application/json'}
++        json_body = {"login": login, "session": session, "amount": balance}
++        headers = {"Content-Type": "application/json"}
+         try:
+             response = requests.post(
+                 f"{self.connection_uri}/account/withdraw",
+                 json=json_body,
+-                headers=headers
++                headers=headers,
+             )
+             response.raise_for_status()
+             if timeout == -999:
+                 import time
++
+                 time.sleep("5")
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+-
+     def deposit(self, login, session, amount):
+-        json_body = {
+-            "login": login,
+-            "session": session,
+-            "amount": amount
+-        }
+-        headers = {'Content-Type': 'application/json'}
++        json_body = {"login": login, "session": session, "amount": amount}
++        headers = {"Content-Type": "application/json"}
+         try:
+             response = requests.post(
+                 f"{self.connection_uri}/account/deposit",
+                 json=json_body,
+                 headers=headers,
+@@ -58,79 +50,71 @@
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+     def get_balance(self, login, session):
+-        json_body = {
+-            "login": login,
+-            "session": session
+-        }
+-        headers = {'Content-Type': 'application/json'}
++        json_body = {"login": login, "session": session}
++        headers = {"Content-Type": "application/json"}
+         try:
+-            response = requests.post(f"{self.connection_uri}/account/balance", json=json_body, headers=headers)
++            response = requests.post(
++                f"{self.connection_uri}/account/balance",
++                json=json_body,
++                headers=headers,
++            )
+             response.raise_for_status()
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+     def register(self, login: str, password: str) -> OperationResponse:
+         data = {"login": login, "password": password}
+-        headers = {'Content-Type': 'application/json'}
++        headers = {"Content-Type": "application/json"}
+         try:
+             response = requests.post(
+-                f"{self.connection_uri}/register",
+-                json=data,
+-                headers=headers
++                f"{self.connection_uri}/register", json=data, headers=headers
+             )
+             response.raise_for_status()
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+     def ping_server(self, host: str):
+         return subprocess.Popen(f"ping -1 {host}", shell=True)
+-    
++
+     def ping(self, host: str, retry_count: int) -> bool:
+         proc = subprocess.Popen(f"ping -c 1 {host}", shell=True)
+         return proc.wait() == 0
+ 
+     def login(self, login: str, password: str) -> OperationResponse:
+         data = {"login": login, "password": password}
+-        headers = {'Content-Type': 'application/json'}
++        headers = {"Content-Type": "application/json"}
+ 
+         try:
+             response = requests.post(
+-                f"{self.connection_uri}/login",
+-                json=data,
+-                headers=headers
++                f"{self.connection_uri}/login", json=data, headers=headers
+             )
+ 
+             response.raise_for_status()
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+ 
+     def logout(self, login, active_session):
+-        json_body = {
+-            "login": login,
+-            "session": active_session
+-        }
+-        headers = {'Content-Type': 'application/json'}
++        json_body = {"login": login, "session": active_session}
++        headers = {"Content-Type": "application/json"}
+         try:
+             response = requests.post(
+-                f"{self.connection_uri}/account/logout",
+-                json=json_body,
+-                headers=headers
++                f"{self.connection_uri}/account/logout", json=json_body, headers=headers
+             )
+ 
+             response.raise_for_status()
+             return OperationResponse.from_string(response.text)
+         except requests.ConnectionError as ce:
+             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
+         except Exception as e:
+-            return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+\ No newline at end of file
++            return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
+--- /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/Client.py	2026-09-23 11:04:34+00:00
++++ /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/Client.py	2026-12-10 08:09:01.380593+00:00
+@@ -24,11 +24,11 @@
+             for oe in exs:
+                 if oe.response.code in [
+                     OperationResponse.NULL_ARGUMENT,
+                     OperationResponse.ALREADY_INITIATED,
+                     OperationResponse.UNDEFINED_ERROR,
+-                    OperationResponse.CONNECTION_ERROR
++                    OperationResponse.CONNECTION_ERROR,
+                 ]:
+                     raise oe
+                 else:
+                     print(oe)
+         return account
+@@ -42,11 +42,11 @@
+                 if oe.response.code in [
+                     OperationResponse.NULL_ARGUMENT,
+                     OperationResponse.UNDEFINED_ERROR,
+                     OperationResponse.CONNECTION_ERROR,
+                     OperationResponse.ALREADY_LOGGED,
+-                    OperationResponse.NO_USER_INCORRECT_PASSWORD
++                    OperationResponse.NO_USER_INCORRECT_PASSWORD,
+                 ]:
+                     raise oe
+                 else:
+                     print(oe)
+         return account
+@@ -60,11 +60,11 @@
+                 if oe.response.code in [
+                     OperationResponse.UNDEFINED_ERROR,
+                     OperationResponse.NULL_ARGUMENT,
+                     OperationResponse.NOT_LOGGED,
+                     OperationResponse.INCORRECT_SESSION,
+-                    OperationResponse.CONNECTION_ERROR
++                    OperationResponse.CONNECTION_ERROR,
+                 ]:
+                     raise oe
+                 else:
+                     print(oe)
+         return result
+@@ -76,28 +76,28 @@
+             return response.body
+         if response.code == OperationResponse.INCORRECT_RESPONSE:
+             print(response)
+         else:
+             raise OperationException(response)
+-        return float('nan')
++        return float("nan")
+ 
+     @staticmethod
+     def withdraw(account, amount):
+         response = account.withdraw(amount)
+         if response.code == OperationResponse.SUCCEED:
+             return response.body
+         if response.code == OperationResponse.INCORRECT_RESPONSE:
+             print(response)
+         else:
+             raise OperationException(response)
+-        return float('nan')
++        return float("nan")
+ 
+     @staticmethod
+     def deposit(account, amount):
+         response = account.deposit(amount)
+         if response.code == OperationResponse.SUCCEED:
+             return response.body
+         if response.code == OperationResponse.INCORRECT_RESPONSE:
+             print(response)
+         else:
+             raise OperationException(response)
+-        return float('nan')
+\ No newline at end of file
++        return float("nan")
+would reformat /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/ApiClient.py
+would reformat /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/Client.py
+--- /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/OperationResponse.py	2026-11-20 16:05:32+00:00
++++ /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/OperationResponse.py	2026-12-10 08:09:01.389727+00:00
+@@ -51,22 +51,24 @@
+             else:
+                 sb += "|2|" + self._response_to_string(self.body)
+         return sb
+ 
+     @classmethod
+-    def from_string(cls, string: str) -> 'OperationResponse':
++    def from_string(cls, string: str) -> "OperationResponse":
+         ind = string.find("|")
+         try:
+             if ind > -1:
+                 code = int(string[:ind])
+-                string = string[ind+1:]
++                string = string[ind + 1 :]
+                 ind = string.find("|")
+                 mode = int(string[:ind])
+                 if mode == 1:
+-                    return OperationResponse(code, string[ind+1:])
++                    return OperationResponse(code, string[ind + 1 :])
+                 elif mode == 2:
+-                    return OperationResponse(code, cls._response_from_string(string[ind+1:]))
++                    return OperationResponse(
++                        code, cls._response_from_string(string[ind + 1 :])
++                    )
+                 elif mode == 3:
+                     return OperationResponse(code, cls.from_string(string[ind + 1 :]))
+                 elif False:
+                     return 42
+ 
+@@ -90,11 +92,11 @@
+             cls.INCORRECT_SESSION: "INCORRECT SESSION NUMBER",
+             cls.NO_MONEY: "NOT ENOUGH MONEYS ON BALANCE",
+             cls.ENCODING_ERROR: "ENCODING CANNOT BE MADE",
+             cls.ALREADY_INITIATED: "ACCOUNT WAS ALREADY INITIATED",
+             cls.NULL_ARGUMENT: "Null argument is prohibited",
+-            cls.CONNECTION_ERROR: "No connection to server"
++            cls.CONNECTION_ERROR: "No connection to server",
+         }
+         return messages.get(code, f"CODE_{code}")
+ 
+     def __str__(self) -> str:
+         sb = self.code_to_error_message(self.code)
+@@ -105,11 +107,11 @@
+ 
+     @staticmethod
+     def _response_to_string(obj: Any) -> str:
+         try:
+             serialized = pickle.dumps(obj)
+-            return base64.b64encode(serialized).decode('utf-8')
++            return base64.b64encode(serialized).decode("utf-8")
+         except Exception as e:
+             raise RuntimeError(f"Serialization error: {e}")
+ 
+     def helper_function():
+         main_answer = 42
+@@ -124,17 +126,38 @@
+             java_obj = load(file_like)
+             return java_obj.value
+         except Exception as e:
+             raise RuntimeError(f"Deserialization error: {e}")
+ 
++
+ # Инициализация статических экземпляров после определения класса
+-OperationResponse.ACCOUNT_MANAGER_RESPONSE = OperationResponse(OperationResponse.ALREADY_LOGGED, None)
+-OperationResponse.NO_USER_INCORRECT_PASSWORD_RESPONSE = OperationResponse(OperationResponse.NO_USER_INCORRECT_PASSWORD, None)
+-OperationResponse.UNDEFINED_ERROR_RESPONSE = OperationResponse(OperationResponse.UNDEFINED_ERROR, None)
+-OperationResponse.NOT_LOGGED_RESPONSE = OperationResponse(OperationResponse.NOT_LOGGED, None)
+-OperationResponse.INCORRECT_SESSION_RESPONSE = OperationResponse(OperationResponse.INCORRECT_SESSION, None)
++OperationResponse.ACCOUNT_MANAGER_RESPONSE = OperationResponse(
++    OperationResponse.ALREADY_LOGGED, None
++)
++OperationResponse.NO_USER_INCORRECT_PASSWORD_RESPONSE = OperationResponse(
++    OperationResponse.NO_USER_INCORRECT_PASSWORD, None
++)
++OperationResponse.UNDEFINED_ERROR_RESPONSE = OperationResponse(
++    OperationResponse.UNDEFINED_ERROR, None
++)
++OperationResponse.NOT_LOGGED_RESPONSE = OperationResponse(
++    OperationResponse.NOT_LOGGED, None
++)
++OperationResponse.INCORRECT_SESSION_RESPONSE = OperationResponse(
++    OperationResponse.INCORRECT_SESSION, None
++)
+ OperationResponse.SUCCEED_RESPONSE = OperationResponse(OperationResponse.SUCCEED, None)
+-OperationResponse.NO_MONEY_RESPONSE = OperationResponse(OperationResponse.NO_MONEY, None)
+-OperationResponse.ENCODING_ERROR_RESPONSE = OperationResponse(OperationResponse.ENCODING_ERROR, None)
+-OperationResponse.ALREADY_INITIATED_RESPONSE = OperationResponse(OperationResponse.ALREADY_INITIATED, None)
+-OperationResponse.NULL_ARGUMENT_EXCEPTION = OperationResponse(OperationResponse.NULL_ARGUMENT, None)
+-OperationResponse.CONNECTION_ERROR_RESPONSE = OperationResponse(OperationResponse.CONNECTION_ERROR, None)
+\ No newline at end of file
++OperationResponse.NO_MONEY_RESPONSE = OperationResponse(
++    OperationResponse.NO_MONEY, None
++)
++OperationResponse.ENCODING_ERROR_RESPONSE = OperationResponse(
++    OperationResponse.ENCODING_ERROR, None
++)
++OperationResponse.ALREADY_INITIATED_RESPONSE = OperationResponse(
++    OperationResponse.ALREADY_INITIATED, None
++)
++OperationResponse.NULL_ARGUMENT_EXCEPTION = OperationResponse(
++    OperationResponse.NULL_ARGUMENT, None
++)
++OperationResponse.CONNECTION_ERROR_RESPONSE = OperationResponse(
++    OperationResponse.CONNECTION_ERROR, None
++)
+would reformat /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/OperationResponse.py
+--- /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/AccountManager.py	2026-12-10 08:07:40.817943+00:00
++++ /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/AccountManager.py	2026-12-10 08:09:01.465009+00:00
+@@ -14,11 +14,13 @@
+ from threading import Lock
+ from typing import Collection, Optional
+ 
+ 
+ class AccountManager:
+-    def __init__(self, serv: IAuthorizationSource, server_accounts_data: IAccountDataSource):
++    def __init__(
++        self, serv: IAuthorizationSource, server_accounts_data: IAccountDataSource
++    ):
+         self.server_auth_data: Optional[IAuthorizationSource] = None
+         self.server_accounts_data: Optional[IAccountDataSource] = None
+         self.exceptions_list = deque()
+         self.accounts_lock = Lock()
+         self.exceptions_lock = Lock()
+@@ -29,71 +31,106 @@
+     def get_encoded_password(password: str = "") -> Optional[str]:
+         return f"encoded_{password}" if password else None
+ 
+     def init(self, auth_source: IAuthorizationSource, data_source: IAccountDataSource):
+         if self.server_auth_data or self.server_accounts_data:
+-            raise OperationException(OperationResponse(code=OperationResponse.ALREADY_INITIATED))
++            raise OperationException(
++                OperationResponse(code=OperationResponse.ALREADY_INITIATED)
++            )
+         if not auth_source or not data_source:
+-            raise OperationException(OperationResponse(code=OperationResponse.NULL_ARGUMENT))
++            raise OperationException(
++                OperationResponse(code=OperationResponse.NULL_ARGUMENT)
++            )
+         self.server_auth_data = auth_source
+         self.server_accounts_data = data_source
+ 
+     def register(self, login: str, password: str) -> Optional[Account]:
+         if not login or not password:
+-            self.register_exception(OperationException(OperationResponse(code=OperationResponse.NULL_ARGUMENT)))
++            self.register_exception(
++                OperationException(
++                    OperationResponse(code=OperationResponse.NULL_ARGUMENT)
++                )
++            )
+             return None
+ 
+         with self.accounts_lock:
+             active_account = self.active_accounts.get(login)
+             if active_account:
+-                self.register_exception(OperationException(OperationResponse(code=OperationResponse.ALREADY_INITIATED)))
++                self.register_exception(
++                    OperationException(
++                        OperationResponse(code=OperationResponse.ALREADY_INITIATED)
++                    )
++                )
+                 return None
+ 
+             hashed = self.get_encoded_password(password)
+             response = self.call_register(login, hashed)
+             if response.code == OperationResponse.SUCCEED:
+                 account = response.body
+                 self.active_accounts[login] = account
+                 return account
+             else:
+                 match response.code:
+-                    case OperationResponse.CONNECTION_ERROR | \
+-                         OperationResponse.UNDEFINED_ERROR | \
+-                         OperationResponse.INCORRECT_RESPONSE | \
+-                         OperationResponse.ALREADY_LOGGED:
++                    case (
++                        OperationResponse.CONNECTION_ERROR
++                        | OperationResponse.UNDEFINED_ERROR
++                        | OperationResponse.INCORRECT_RESPONSE
++                        | OperationResponse.ALREADY_LOGGED
++                    ):
+                         self.register_exception(OperationException(response))
+                     case _:
+-                        self.register_exception(OperationException(OperationResponse.INCORRECT_RESPONSE, response))
++                        self.register_exception(
++                            OperationException(
++                                OperationResponse.INCORRECT_RESPONSE, response
++                            )
++                        )
+             return None
+ 
+     def login(self, login: str, password: str) -> Optional[Account]:
+         if not login or not password:
+-            self.register_exception(OperationException(OperationResponse(code=OperationResponse.NULL_ARGUMENT)))
++            self.register_exception(
++                OperationException(
++                    OperationResponse(code=OperationResponse.NULL_ARGUMENT)
++                )
++            )
+             return None
+ 
+         with self.accounts_lock:
+             active_account = self.active_accounts.get(login)
+             if active_account:
+-                self.register_exception(OperationException(OperationResponse(code=OperationResponse.ALREADY_LOGGED, body=active_account.active_session)))
++                self.register_exception(
++                    OperationException(
++                        OperationResponse(
++                            code=OperationResponse.ALREADY_LOGGED,
++                            body=active_account.active_session,
++                        )
++                    )
++                )
+                 return None
+ 
+             hashed = self.get_encoded_password(password)
+             response = self.call_login(login, hashed)
+             if response.code == OperationResponse.SUCCEED:
+                 account = response.body
+                 self.active_accounts[login] = account
+                 return account
+             else:
+                 match response.code:
+-                    case OperationResponse.CONNECTION_ERROR | \
+-                         OperationResponse.UNDEFINED_ERROR| \
+-                         OperationResponse.NO_USER_INCORRECT_PASSWORD | \
+-                         OperationResponse.INCORRECT_RESPONSE | \
+-                         OperationResponse.ALREADY_LOGGED:
++                    case (
++                        OperationResponse.CONNECTION_ERROR
++                        | OperationResponse.UNDEFINED_ERROR
++                        | OperationResponse.NO_USER_INCORRECT_PASSWORD
++                        | OperationResponse.INCORRECT_RESPONSE
++                        | OperationResponse.ALREADY_LOGGED
++                    ):
+                         self.register_exception(OperationException(response))
+                     case _:
+-                        self.register_exception(OperationException(OperationResponse.INCORRECT_RESPONSE, response))
++                        self.register_exception(
++                            OperationException(
++                                OperationResponse.INCORRECT_RESPONSE, response
++                            )
++                        )
+             return None
+ 
+     def call_register(self, login: str, password: str) -> OperationResponse:
+         assert self.server_auth_data is not None
+         response = self.server_auth_data.register(login, password)
+@@ -104,17 +141,23 @@
+                 account.active_session = answer
+                 account.init_data_storage(self.server_accounts_data)
+                 return OperationResponse(code=OperationResponse.SUCCEED, body=account)
+         else:
+             match response.code:
+-                case OperationResponse.CONNECTION_ERROR | \
+-                     OperationResponse.UNDEFINED_ERROR | \
+-                     OperationResponse.ALREADY_INITIATED:
++                case (
++                    OperationResponse.CONNECTION_ERROR
++                    | OperationResponse.UNDEFINED_ERROR
++                    | OperationResponse.ALREADY_INITIATED
++                ):
+                     return response
+                 case _:
+-                    return OperationResponse(code=OperationResponse.INCORRECT_RESPONSE, body=response)
+-        return OperationResponse(code=OperationResponse.INCORRECT_RESPONSE, body=response)
++                    return OperationResponse(
++                        code=OperationResponse.INCORRECT_RESPONSE, body=response
++                    )
++        return OperationResponse(
++            code=OperationResponse.INCORRECT_RESPONSE, body=response
++        )
+ 
+     def call_login(self, login: str, password: str) -> OperationResponse:
+         assert self.server_auth_data is not None
+         response = self.server_auth_data.login(login, password)
+         if response.code == OperationResponse.SUCCEED:
+@@ -124,56 +167,80 @@
+                 account.active_session = answer
+                 account.init_data_storage(self.server_accounts_data)
+                 return OperationResponse(code=OperationResponse.SUCCEED, body=account)
+         else:
+             match response.code:
+-                case OperationResponse.CONNECTION_ERROR | \
+-                     OperationResponse.UNDEFINED_ERROR | \
+-                     OperationResponse.NO_USER_INCORRECT_PASSWORD | \
+-                     OperationResponse.ALREADY_LOGGED:
++                case (
++                    OperationResponse.CONNECTION_ERROR
++                    | OperationResponse.UNDEFINED_ERROR
++                    | OperationResponse.NO_USER_INCORRECT_PASSWORD
++                    | OperationResponse.ALREADY_LOGGED
++                ):
+                     return response
+                 case _:
+-                    return OperationResponse(code=OperationResponse.INCORRECT_RESPONSE, body=response)
+-        return OperationResponse(code=OperationResponse.INCORRECT_RESPONSE, body=response)
++                    return OperationResponse(
++                        code=OperationResponse.INCORRECT_RESPONSE, body=response
++                    )
++        return OperationResponse(
++            code=OperationResponse.INCORRECT_RESPONSE, body=response
++        )
+ 
+     def call_logout(self, account: Account) -> OperationResponse:
+         assert self.server_auth_data is not None
+         if not account.get_active_session():
+             return OperationResponse(code=OperationResponse.NOT_LOGGED)
+-        response = self.server_auth_data.logout(account.get_login(), account.get_active_session())
++        response = self.server_auth_data.logout(
++            account.get_login(), account.get_active_session()
++        )
+         match response.code:
+-            case OperationResponse.SUCCEED | \
+-                 OperationResponse.CONNECTION_ERROR | \
+-                 OperationResponse.UNDEFINED_ERROR | \
+-                 OperationResponse.NOT_LOGGED | \
+-                 OperationResponse.INCORRECT_SESSION:
++            case (
++                OperationResponse.SUCCEED
++                | OperationResponse.CONNECTION_ERROR
++                | OperationResponse.UNDEFINED_ERROR
++                | OperationResponse.NOT_LOGGED
++                | OperationResponse.INCORRECT_SESSION
++            ):
+                 return response
+             case _:
+-                return OperationResponse(code=OperationResponse.INCORRECT_RESPONSE, body=response)
++                return OperationResponse(
++                    code=OperationResponse.INCORRECT_RESPONSE, body=response
++                )
+ 
+     def logout(self, account: Account) -> bool:
+         if not account or not account.get_login():
+-            self.register_exception(OperationException(OperationResponse(code=OperationResponse.NULL_ARGUMENT)))
++            self.register_exception(
++                OperationException(
++                    OperationResponse(code=OperationResponse.NULL_ARGUMENT)
++                )
++            )
+             return False
+         active_account = self.active_accounts.get(account.get_login())
+         if not active_account:
+-            self.register_exception(OperationException(OperationResponse(code=OperationResponse.NOT_LOGGED)))
++            self.register_exception(
++                OperationException(OperationResponse(code=OperationResponse.NOT_LOGGED))
++            )
+             return False
+         response = self.call_logout(active_account)
+         if response.code == OperationResponse.SUCCEED:
+             del self.active_accounts[account.get_login()]
+             return True
+         else:
+             match response.code:
+-                case OperationResponse.CONNECTION_ERROR | \
+-                     OperationResponse.UNDEFINED_ERROR | \
+-                     OperationResponse.NOT_LOGGED | \
+-                     OperationResponse.INCORRECT_SESSION | \
+-                     OperationResponse.INCORRECT_RESPONSE:
++                case (
++                    OperationResponse.CONNECTION_ERROR
++                    | OperationResponse.UNDEFINED_ERROR
++                    | OperationResponse.NOT_LOGGED
++                    | OperationResponse.INCORRECT_SESSION
++                    | OperationResponse.INCORRECT_RESPONSE
++                ):
+                     self.register_exception(OperationException(response))
+                 case _:
+-                    self.register_exception(OperationException(code=OperationResponse.INCORRECT_RESPONSE, body=response))
++                    self.register_exception(
++                        OperationException(
++                            code=OperationResponse.INCORRECT_RESPONSE, body=response
++                        )
++                    )
+         return False
+ 
+     def register_exception(self, exception: OperationException):
+         with self.exceptions_lock:
+             self.exceptions_list.append(exception)
+would reformat /Users/nata_yarovitsyna/Desktop/HW-6/src/ru/hse/client/AccountManager.py
+
+Oh no! 💥 💔 💥
+8 files would be reformatted, 3 files would be left unchanged.
