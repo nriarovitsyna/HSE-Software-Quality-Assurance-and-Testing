@@ -4,6 +4,8 @@ from ru.hse.IAccountDataSource import IAccountDataSource
 from ru.hse.IAuthorizationSource import IAuthorizationSource
 from ru.hse.OperationResponse import OperationResponse
 
+REQUEST_TIMEOUT = 10
+
 
 class ApiClient(IAccountDataSource, IAuthorizationSource):
     def __init__(self, url):
@@ -18,6 +20,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
                 f"{self.connection_uri}/account/withdraw",
                 json=json_body,
                 headers=headers,
+                timeout=REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return OperationResponse.from_string(response.text)
@@ -34,7 +37,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
                 f"{self.connection_uri}/account/deposit",
                 json=json_body,
                 headers=headers,
-                verify=False,
+                timeout=REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return OperationResponse.from_string(response.text)
@@ -51,6 +54,7 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
                 f"{self.connection_uri}/account/balance",
                 json=json_body,
                 headers=headers,
+                timeout=REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return OperationResponse.from_string(response.text)
@@ -64,7 +68,10 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         headers = {"Content-Type": "application/json"}
         try:
             response = requests.post(
-                f"{self.connection_uri}/register", json=data, headers=headers
+                f"{self.connection_uri}/register",
+                json=data,
+                headers=headers,
+                timeout=REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             return OperationResponse.from_string(response.text)
@@ -79,7 +86,10 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
 
         try:
             response = requests.post(
-                f"{self.connection_uri}/login", json=data, headers=headers
+                f"{self.connection_uri}/login",
+                json=data,
+                headers=headers,
+                timeout=REQUEST_TIMEOUT,
             )
 
             response.raise_for_status()
@@ -94,7 +104,10 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         headers = {"Content-Type": "application/json"}
         try:
             response = requests.post(
-                f"{self.connection_uri}/account/logout", json=json_body, headers=headers
+                f"{self.connection_uri}/account/logout",
+                json=json_body,
+                headers=headers,
+                timeout=REQUEST_TIMEOUT,
             )
 
             response.raise_for_status()

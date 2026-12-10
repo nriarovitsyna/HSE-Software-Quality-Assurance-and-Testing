@@ -1,5 +1,7 @@
 import base64
-import pickle
+
+# pickle используется только для dumps (запись), loads не вызывается
+import pickle  # nosec B403
 from typing import Any
 
 from javaobj import load

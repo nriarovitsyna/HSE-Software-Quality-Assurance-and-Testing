@@ -129,9 +129,16 @@ class AccountManager:
                         )
             return None
 
+    def _auth_source(self) -> IAuthorizationSource:
+        if self.server_auth_data is None:
+            raise OperationException(
+                OperationResponse(code=OperationResponse.NULL_ARGUMENT)
+            )
+        return self.server_auth_data
+
     def call_register(self, login: str, password: str) -> OperationResponse:
-        assert self.server_auth_data is not None
-        response = self.server_auth_data.register(login, password)
+        auth_source = self._auth_source()
+        response = auth_source.register(login, password)
         if response.code == OperationResponse.SUCCEED:
             answer = response.body
             if isinstance(answer, int):  # Assuming int instead of Long
@@ -156,8 +163,8 @@ class AccountManager:
         )
 
     def call_login(self, login: str, password: str) -> OperationResponse:
-        assert self.server_auth_data is not None
-        response = self.server_auth_data.login(login, password)
+        auth_source = self._auth_source()
+        response = auth_source.login(login, password)
         if response.code == OperationResponse.SUCCEED:
             answer = response.body
             if isinstance(answer, int):
@@ -183,11 +190,11 @@ class AccountManager:
         )
 
     def call_logout(self, account: Account) -> OperationResponse:
-        assert self.server_auth_data is not None
+        auth_source = self._auth_source()
         session = account.get_active_session()
         if not session:
             return OperationResponse(code=OperationResponse.NOT_LOGGED)
-        response = self.server_auth_data.logout(account.get_login(), session)
+        response = auth_source.logout(account.get_login(), session)
         match response.code:
             case (
                 OperationResponse.SUCCEED
