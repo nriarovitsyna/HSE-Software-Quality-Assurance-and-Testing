@@ -1,12 +1,9 @@
 import base64
 import pickle
-from typing import Any, Optional, Union
+from typing import Any
 
-import javaobj
 from javaobj import load
 from io import BytesIO
-
-from javaobj.v2.transformers import JavaInt
 
 
 class OperationResponse:
@@ -58,25 +55,33 @@ class OperationResponse:
         try:
             if ind > -1:
                 code = int(string[:ind])
-                string = string[ind + 1 :]
-                ind = string.find("|")
-                mode = int(string[:ind])
-                if mode == 1:
-                    return OperationResponse(code, string[ind + 1 :])
-                elif mode == 2:
-                    return OperationResponse(
-                        code, cls._response_from_string(string[ind + 1 :])
-                    )
-                elif mode == 3:
-                    return OperationResponse(code, cls.from_string(string[ind + 1 :]))
+                start = ind + 1
+                string = string[start:]
+                response = cls._from_tail(code, string)
+                if response is not None:
+                    return response
 
             code = int(string)
             if code >= 0:
                 return OperationResponse(code, None)
-        except (ValueError, Exception):
-            pass
+        except Exception:
+            return OperationResponse(cls.UNDEFINED_ERROR, string)
 
         return OperationResponse(cls.UNDEFINED_ERROR, string)
+
+    @classmethod
+    def _from_tail(cls, code: int, tail: str) -> "OperationResponse | None":
+        ind = tail.find("|")
+        mode = int(tail[:ind])
+        start = ind + 1
+        body = tail[start:]
+        if mode == 1:
+            return OperationResponse(code, body)
+        if mode == 2:
+            return OperationResponse(code, cls._response_from_string(body))
+        if mode == 3:
+            return OperationResponse(code, cls.from_string(body))
+        return None
 
     @classmethod
     def code_to_error_message(cls, code: int) -> str:

@@ -1,6 +1,3 @@
-from contextlib import closing
-from urllib.parse import urlencode
-
 import subprocess
 import requests
 
