@@ -1,0 +1,72 @@
+FF.....................................................................  [100%]
+=================================== FAILURES ===================================
+_____________ TestServerClientSystem.test_client_register_success ______________
+
+self = <TestServerClientSystem.TestServerClientSystem object at 0x10346a8d0>
+
+    def test_client_register_success(self):
+        #arrange
+        rand_value = randint(0, 2000)
+        login = f"loginRegisterCorrect_{rand_value}"
+    
+        #act
+>       account = self.client.register(login, "somePassword")
+
+tests/ru/hse/client/TestServerClientSystem.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ru.hse.client.Client.Client object at 0x103413aa0>
+login = 'loginRegisterCorrect_465', password = 'somePassword'
+
+    def register(self, login, password):
+        size = len(self.account_manager.get_exceptions())
+        account = self.account_manager.register(login, password)
+        if account is None:
+            exs = self.account_manager.get_exceptions()[size:]
+            for oe in exs:
+                if oe.response.code in [
+                    OperationResponse.NULL_ARGUMENT,
+                    OperationResponse.ALREADY_INITIATED,
+                    OperationResponse.UNDEFINED_ERROR,
+                    OperationResponse.CONNECTION_ERROR
+                ]:
+>                   raise oe
+E                   ru.hse.OperationException.OperationException: UNDEFINED ERROR[403 Client Error: Forbidden for url: http://localhost:7000/register]
+
+src/ru/hse/client/Client.py:31: OperationException
+_______________ TestServerClientSystem.test_client_login_success _______________
+
+self = <TestServerClientSystem.TestServerClientSystem object at 0x103c85a30>
+
+    def test_client_login_success(self):
+        #arrange
+        rand_value = randint(0, 2000)
+        login = f"loginCorrectForRelogin_{rand_value}"
+>       account = self.client.register(login, "somePassword")
+
+tests/ru/hse/client/TestServerClientSystem.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ru.hse.client.Client.Client object at 0x104207380>
+login = 'loginCorrectForRelogin_1586', password = 'somePassword'
+
+    def register(self, login, password):
+        size = len(self.account_manager.get_exceptions())
+        account = self.account_manager.register(login, password)
+        if account is None:
+            exs = self.account_manager.get_exceptions()[size:]
+            for oe in exs:
+                if oe.response.code in [
+                    OperationResponse.NULL_ARGUMENT,
+                    OperationResponse.ALREADY_INITIATED,
+                    OperationResponse.UNDEFINED_ERROR,
+                    OperationResponse.CONNECTION_ERROR
+                ]:
+>                   raise oe
+E                   ru.hse.OperationException.OperationException: UNDEFINED ERROR[403 Client Error: Forbidden for url: http://localhost:7000/register]
+
+src/ru/hse/client/Client.py:31: OperationException
+=========================== short test summary info ============================
+FAILED tests/ru/hse/client/TestServerClientSystem.py::TestServerClientSystem::test_client_register_success
+FAILED tests/ru/hse/client/TestServerClientSystem.py::TestServerClientSystem::test_client_login_success
+2 failed, 69 passed in 5.71s

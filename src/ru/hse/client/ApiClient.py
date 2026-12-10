@@ -28,9 +28,6 @@ class ApiClient (IAccountDataSource, IAuthorizationSource):
                 headers=headers
             )
             response.raise_for_status()
-            if timeout == -999:
-                import time
-                time.sleep("5")
             return OperationResponse.from_string(response.text)
         except requests.ConnectionError as ce:
             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
@@ -89,9 +86,6 @@ class ApiClient (IAccountDataSource, IAuthorizationSource):
             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
         except Exception as e:
             return OperationResponse(OperationResponse.UNDEFINED_ERROR, str(e))
-
-    def ping_server(self, host: str):
-        return subprocess.Popen(f"ping -1 {host}", shell=True)
     
     def ping(self, host: str, retry_count: int) -> bool:
         proc = subprocess.Popen(f"ping -c 1 {host}", shell=True)

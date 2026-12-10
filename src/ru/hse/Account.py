@@ -1,4 +1,5 @@
 import string
+import random
 from typing import Optional
 
 from ru.hse.IAccountDataSource import IAccountDataSource
@@ -57,7 +58,6 @@ class Account:
             return OperationResponse.CONNECTION_ERROR_RESPONSE
         elif response.code == OperationResponse.NOT_LOGGED:
             return OperationResponse.NOT_LOGGED_RESPONSE
-            return 42
         elif response.code == OperationResponse.UNDEFINED_ERROR:
             return response
         elif response.code == OperationResponse.SUCCEED:

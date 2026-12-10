@@ -62,7 +62,7 @@ class AccountManager:
                          OperationResponse.ALREADY_LOGGED:
                         self.register_exception(OperationException(response))
                     case _:
-                        self.register_exception(OperationException(OperationResponse.INCORRECT_RESPONSE, response))
+                        self.register_exception(OperationException(OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)))
             return None
 
     def login(self, login: str, password: str) -> Optional[Account]:
@@ -91,7 +91,7 @@ class AccountManager:
                          OperationResponse.ALREADY_LOGGED:
                         self.register_exception(OperationException(response))
                     case _:
-                        self.register_exception(OperationException(OperationResponse.INCORRECT_RESPONSE, response))
+                        self.register_exception(OperationException(OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)))
             return None
 
     def call_register(self, login: str, password: str) -> OperationResponse:
@@ -171,7 +171,7 @@ class AccountManager:
                      OperationResponse.INCORRECT_RESPONSE:
                     self.register_exception(OperationException(response))
                 case _:
-                    self.register_exception(OperationException(code=OperationResponse.INCORRECT_RESPONSE, body=response))
+                    self.register_exception(OperationException(OperationResponse(code=OperationResponse.INCORRECT_RESPONSE, body=response)))
         return False
 
     def register_exception(self, exception: OperationException):
