@@ -1,0 +1,105 @@
+name: static-analysis
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Java (для серверных тестов)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies and analyzers
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Prepare reports directory
+        run: mkdir -p reports/ci
+
+      - name: 1. black
+        id: black
+        run: black --check --diff src 2>&1 | tee reports/ci/01_black.txt
+
+      - name: 2. flake8
+        id: flake8
+        run: flake8 src --extend-ignore=CCR001 2>&1 | tee reports/ci/02_flake8.txt
+
+      - name: 3. flake8-cognitive-complexity
+        id: cognitive
+        run: flake8 src --select=CCR001 --max-cognitive-complexity=7 2>&1 | tee reports/ci/03_cognitive.txt
+
+      - name: 4. pyrefly
+        id: pyrefly
+        run: pyrefly check 2>&1 | tee reports/ci/04_pyrefly.txt
+
+      - name: 5. vulture
+        id: vulture
+        run: vulture src vulture_whitelist.py 2>&1 | tee reports/ci/05_vulture.txt
+
+      - name: 6. bandit
+        id: bandit
+        run: bandit -r src 2>&1 | tee reports/ci/06_bandit.txt
+
+      - name: Start Java server for tests
+        run: |
+          cd server
+          nohup bash -c 'tail -f /dev/null | java -jar HomeTask04Java.jar' > ../reports/ci/server.log 2>&1 &
+          cd ..
+          for i in $(seq 1 60); do
+            if (echo > /dev/tcp/127.0.0.1/7000) 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          (echo > /dev/tcp/127.0.0.1/7000)
+          sleep 5
+
+      - name: 7. pytest
+        id: pytest
+        env:
+          SERVER_URL: http://localhost:7000
+        run: python -m pytest -q 2>&1 | tee reports/ci/07_pytest.txt
+
+      - name: Build markdown report
+        if: always()
+        env:
+          OUTCOME_BLACK: ${{ steps.black.outcome }}
+          OUTCOME_FLAKE8: ${{ steps.flake8.outcome }}
+          OUTCOME_COGNITIVE: ${{ steps.cognitive.outcome }}
+          OUTCOME_PYREFLY: ${{ steps.pyrefly.outcome }}
+          OUTCOME_VULTURE: ${{ steps.vulture.outcome }}
+          OUTCOME_BANDIT: ${{ steps.bandit.outcome }}
+          OUTCOME_PYTEST: ${{ steps.pytest.outcome }}
+        run: python scripts/build_report.py
+
+      - name: Publish report to job summary
+        if: always()
+        run: cat reports/ci/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: reports/ci/
