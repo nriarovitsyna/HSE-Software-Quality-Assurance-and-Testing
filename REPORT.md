@@ -361,6 +361,7 @@ pyrefly.toml  .flake8  vulture_whitelist.py конфигурации анали�
 requirements.txt  requirements-dev.txt
 check_all.sh  scripts/                      локальная цепочка, анализ tests/, сборка отчета CI
 .github/workflows/static-analysis.yml
-reports/before  reports/before_syntax  reports/after  reports/tests-analysis
+reports/before  reports/before_syntax  reports/after  reports/tests-analysis  reports/ci-artifact
+REPORT.md 
 GitHubURL.txt
 ```
