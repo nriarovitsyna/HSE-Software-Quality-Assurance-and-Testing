@@ -1,0 +1,113 @@
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: B101,B105
+[main]	INFO	running on Python 3.12.7
+Run started:2026-12-11 03:59:54.797182+00:00
+
+Test results:
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tests/ru/hse/client/TestServerClientSystem.py:5:0
+4	import pytest
+5	from subprocess import Popen, PIPE
+6	from pathlib import Path
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: tests/ru/hse/client/TestServerClientSystem.py:35:18
+34	
+35	        process = Popen(
+36	            ["java", "-jar", jar_path.name],
+37	            cwd=str(server_dir),
+38	            stdin=PIPE,
+39	            stdout=PIPE,
+40	            stderr=PIPE,
+41	            text=True,
+42	        )
+43	
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tests/ru/hse/client/TestServerClientSystem.py:35:18
+34	
+35	        process = Popen(
+36	            ["java", "-jar", jar_path.name],
+37	            cwd=str(server_dir),
+38	            stdin=PIPE,
+39	            stdout=PIPE,
+40	            stderr=PIPE,
+41	            text=True,
+42	        )
+43	
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: tests/ru/hse/client/TestServerClientSystem.py:53:8
+52	                process.stdin.flush()
+53	        except Exception:
+54	            pass
+55	
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: tests/ru/hse/client/TestServerClientSystem.py:65:16
+64	                    process.kill()
+65	                except Exception:
+66	                    pass
+67	
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: tests/ru/hse/client/TestServerClientSystem.py:73:21
+72	        #arrange
+73	        rand_value = randint(0, 2000)
+74	        login = f"loginRegisterCorrect_{rand_value}"
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: tests/ru/hse/client/TestServerClientSystem.py:87:21
+86	        #arrange
+87	        rand_value = randint(0, 2000)
+88	        login = f"loginCorrectForRelogin_{rand_value}"
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 937
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 7
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 7
+Files skipped (0):
+exit code: 1
