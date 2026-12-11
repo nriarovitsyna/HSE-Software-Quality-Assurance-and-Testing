@@ -1,0 +1,2 @@
+ INFO Checking project configured at `/home/runner/work/HSE-Software-Quality-Assurance-and-Testing/HSE-Software-Quality-Assurance-and-Testing/pyrefly.toml`
+ INFO 0 errors

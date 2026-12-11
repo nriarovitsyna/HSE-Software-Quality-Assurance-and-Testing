@@ -1,0 +1,29 @@
+SLF4J(W): Class path contains multiple SLF4J providers.
+SLF4J(W): Found provider [ch.qos.logback.classic.spi.LogbackServiceProvider@3d71d552]
+SLF4J(W): Found provider [org.slf4j.simple.SimpleServiceProvider@1cf4f579]
+SLF4J(W): See https://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J(I): Actual provider is of type [ch.qos.logback.classic.spi.LogbackServiceProvider@3d71d552]
+18:28:46.723 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+18:28:47.298 [main] INFO  com.zaxxer.hikari.pool.PoolBase - HikariPool-1 - Driver does not support get/set network timeout for connections. (feature not supported)
+18:28:47.304 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.hsqldb.jdbc.JDBCConnection@194bcebf
+18:28:47.305 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+18:28:47.494 [main] INFO  io.javalin.Javalin - Starting Javalin ...
+18:28:47.499 [main] INFO  org.eclipse.jetty.server.Server - jetty-11.0.25; built: 2025-03-13T00:15:57.301Z; git: a2e9fae3ad8320f2a713d4fa29bba356a99d1295; jvm 17.0.21.1+2
+18:28:47.609 [main] INFO  o.e.j.s.s.DefaultSessionIdManager - Session workerName=node0
+18:28:47.636 [main] INFO  o.e.j.server.handler.ContextHandler - Started o.e.j.s.ServletContextHandler@4a11eb84{/,null,AVAILABLE}
+18:28:47.658 [main] INFO  o.e.jetty.server.AbstractConnector - Started ServerConnector@7803bfd{HTTP/1.1, (http/1.1)}{0.0.0.0:7000}
+18:28:47.751 [main] INFO  org.eclipse.jetty.server.Server - Started Server@2250b9f2{STARTING}[11.0.25,sto=0] @1869ms
+18:28:47.751 [main] INFO  io.javalin.Javalin - 
+       __                  ___           _____
+      / /___ __   ______ _/ (_)___      / ___/
+ __  / / __ `/ | / / __ `/ / / __ \    / __ \
+/ /_/ / /_/ /| |/ / /_/ / / / / / /   / /_/ /
+\____/\__,_/ |___/\__,_/_/_/_/ /_/    \____/
+
+       https://javalin.io/documentation
+
+18:28:47.752 [main] INFO  io.javalin.Javalin - Javalin started in 361ms \o/
+18:28:47.755 [main] INFO  io.javalin.Javalin - Listening on http://localhost:7000/
+18:28:47.773 [main] INFO  io.javalin.Javalin - You are running Javalin 6.7.0 (released June 22, 2025. Your Javalin version is 536 days old. Consider checking for a newer version.).
+Server is running on http://localhost:7000
+Enter stop to stop a server: 
